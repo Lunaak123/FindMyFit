@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Login - LocalWear</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1d4ed8;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --border-color: #e2e8f0;
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --border-radius: 0.75rem;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        }
+        
+        /* Enhanced Background */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        /* Login Card */
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: var(--transition);
+        }
+        
+        .login-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 35px 60px -12px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Logo Animation */
+        .logo-container {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Input Fields */
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #e2e8f0;
+            border-radius: var(--border-radius);
+            padding: 1rem 1rem 1rem 3rem;
+            font-size: 1rem;
+            transition: var(--transition);
+            width: 100%;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .input-container {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            z-index: 10;
+        }
+        
+        /* Login Button */
+        .login-btn {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .login-btn:hover::before {
+            left: 100%;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
+        }
+        
+        .login-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Loading Animation */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Success Message */
+        .success-message {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            border: 1px solid #86efac;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 640px) {
+            .login-card {
+                margin: 1rem;
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="login-card w-full max-w-md p-8 fade-in">
+        <!-- Logo Section -->
+        <div class="text-center mb-8 logo-container">
+            <div class="text-6xl mb-4">⚡</div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">LocalWear</h1>
+            <p class="text-lg text-gray-600 font-medium">Seller Login</p>
+        </div>
+        
+        <!-- Success Message -->
+        <div id="successMessage" class="success-message">
+            <div class="flex items-center">
+                <i class="fas fa-check-circle mr-2"></i>
+                <span>Login successful! Redirecting to dashboard...</span>
+            </div>
+        </div>
+        
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-6">
+            <!-- Email Field -->
+            <div class="input-container">
+                <div class="input-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <input 
+                    type="email" 
+                    id="email" 
+                    class="input-field" 
+                    placeholder="Enter your email address"
+                    required
+                >
+            </div>
+            
+            <!-- Password Field -->
+            <div class="input-container">
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <input 
+                    type="password" 
+                    id="password" 
+                    class="input-field" 
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+            
+            <!-- Remember Me & Forgot Password -->
+            <div class="flex items-center justify-between text-sm">
+                <label class="flex items-center text-gray-600">
+                    <input type="checkbox" class="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                    Remember me
+                </label>
+                <a href="#" class="text-blue-600 hover:text-blue-700 font-medium">Forgot password?</a>
+            </div>
+            
+            <!-- Login Button -->
+            <button type="submit" id="loginBtn" class="login-btn">
+               <a href="1.html"> Login to Dashboard</a>
+                <span id="loadingSpinner" class="loading-spinner hidden"></span>
+            </button>
+        </form>
+        
+        <!-- Divider -->
+        <div class="flex items-center my-6">
+            <div class="flex-1 border-t border-gray-300"></div>
+            <span class="px-4 text-gray-500 text-sm">or</span>
+            <div class="flex-1 border-t border-gray-300"></div>
+        </div>
+        
+        <!-- Sign Up Link -->
+        <div class="text-center">
+            <p class="text-gray-600">
+                Don't have a seller account? 
+                <a href="#" class="text-blue-600 hover:text-blue-700 font-semibold">Sign up here</a>
+            </p>
+        </div>
+        
+        <!-- Help Section -->
+        <div class="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div class="flex items-start">
+                <i class="fas fa-info-circle text-blue-600 mt-1 mr-3"></i>
+                <div>
+                    <h4 class="font-semibold text-blue-800 mb-1">Need Help?</h4>
+                    <p class="text-sm text-blue-700">
+                        Contact our seller support team at 
+                        <a href="mailto:seller-support@localwear.com" class="font-medium underline">seller-support@localwear.com</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        /**
+         * Seller Login Page JavaScript
+         * Handles form submission and validation
+         */
+        
+        const SellerLogin = {
+            init() {
+                this.setupEventListeners();
+            },
+            
+            setupEventListeners() {
+                const loginForm = document.getElementById('loginForm');
+                if (loginForm) {
+                    loginForm.addEventListener('submit', (e) => {
+                        this.handleLogin(e);
+                    });
+                }
+                
+                // Add input focus effects
+                const inputs = document.querySelectorAll('.input-field');
+                inputs.forEach(input => {
+                    input.addEventListener('focus', () => {
+                        const icon = input.parentElement.querySelector('.input-icon i');
+                        if (icon) {
+                            icon.style.color = '#2563eb';
+                        }
+                    });
+                    
+                    input.addEventListener('blur', () => {
+                        const icon = input.parentElement.querySelector('.input-icon i');
+                        if (icon) {
+                            icon.style.color = '#6b7280';
+                        }
+                    });
+                });
+            },
+            
+            handleLogin(event) {
+                event.preventDefault();
+                
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                // Basic validation
+                if (!email || !password) {
+                    this.showError('Please fill in all fields');
+                    return;
+                }
+                
+                if (!this.isValidEmail(email)) {
+                    this.showError('Please enter a valid email address');
+                    return;
+                }
+                
+                // Show loading state
+                this.showLoading(true);
+                
+                // Simulate login process
+                setTimeout(() => {
+                    this.processLogin(email, password);
+                }, 2000);
+            },
+            
+            processLogin(email, password) {
+                // In a real application, this would make an API call
+                // For demo purposes, we'll accept any email/password combination
+                
+                console.log('Login attempt:', { email, password });
+                
+                // Show success message
+                this.showSuccess();
+                
+                // Redirect after a short delay
+                setTimeout(() => {
+                    // In a real app, this would redirect to the actual dashboard
+                    alert('Login successful! In a real application, you would be redirected to the seller dashboard.');
+                    this.resetForm();
+                }, 2000);
+            },
+            
+            showLoading(show) {
+                const loginBtn = document.getElementById('loginBtn');
+                const loginText = document.getElementById('loginText');
+                const loadingSpinner = document.getElementById('loadingSpinner');
+                
+                if (show) {
+                    loginBtn.disabled = true;
+                    loginText.textContent = 'Logging in...';
+                    loadingSpinner.classList.remove('hidden');
+                    loginBtn.style.opacity = '0.8';
+                } else {
+                    loginBtn.disabled = false;
+                    loginText.textContent = 'Login to Dashboard';
+                    loadingSpinner.classList.add('hidden');
+                    loginBtn.style.opacity = '1';
+                }
+            },
+            
+            showSuccess() {
+                this.showLoading(false);
+                const successMessage = document.getElementById('successMessage');
+                if (successMessage) {
+                    successMessage.style.display = 'block';
+                    successMessage.scrollIntoView({ behavior: 'smooth' });
+                }
+            },
+            
+            showError(message) {
+                this.showLoading(false);
+                alert(message); // In a real app, you'd show a proper error message
+            },
+            
+            resetForm() {
+                const form = document.getElementById('loginForm');
+                if (form) {
+                    form.reset();
+                }
+                
+                const successMessage = document.getElementById('successMessage');
+                if (successMessage) {
+                    successMessage.style.display = 'none';
+                }
+                
+                this.showLoading(false);
+            },
+            
+            isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+        };
+        
+        // Initialize the login page when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            SellerLogin.init();
+        });
+        
+        // Add some demo credentials for testing
+        console.log('Demo credentials for testing:');
+        console.log('Email: seller@localwear.com');
+        console.log('Password: any password will work');
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98486d7de21d7ef8',t:'MTc1ODc4MTM1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>LocalWear Admin Dashboard - Marketplace Management</title>
+    <meta name="description" content="LocalWear admin dashboard for managing marketplace content, sellers, campaigns, and platform analytics.">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- External Stylesheets -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* CSS Custom Properties */
+        :root {
+            --admin-primary: #dc2626;
+            --admin-secondary: #991b1b;
+            --admin-accent: #fbbf24;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --info-color: #3b82f6;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --border-radius: 0.5rem;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Admin Theme */
+        .admin-gradient {
+            background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+        }
+        
+        .admin-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+        
+        .admin-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: linear-gradient(180deg, #1f2937 0%, #111827 100%);
+            transition: var(--transition);
+        }
+        
+        .sidebar-item {
+            transition: var(--transition);
+            border-radius: 0.5rem;
+            margin: 0.25rem 0;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+        
+        .sidebar-item.active {
+            background: var(--admin-primary);
+            color: white;
+        }
+        
+        /* Stats Cards */
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--admin-primary), var(--admin-accent));
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* Data Tables */
+        .data-table {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .data-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        
+        .data-table tr:hover {
+            background: #f9fafb;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        /* Action Buttons */
+        .btn-admin {
+            background: var(--admin-primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-admin:hover {
+            background: var(--admin-secondary);
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        /* Charts and Analytics */
+        .chart-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.8s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+            }
+            
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+        
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification-success {
+            background: var(--success-color);
+        }
+        
+        .notification-error {
+            background: var(--error-color);
+        }
+        
+        .notification-warning {
+            background: var(--warning-color);
+        }
+        
+        .notification-info {
+            background: var(--info-color);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden md:hidden"></div>
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed left-0 top-0 h-full w-64 text-white z-50">
+        <div class="p-6">
+            <div class="flex items-center mb-8">
+                <div class="text-2xl font-bold">
+                    <span class="text-red-400">👑</span> LocalWear Admin
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#dashboard" class="sidebar-item active flex items-center p-3 text-white" onclick="showSection('dashboard')">
+                            <i class="fas fa-tachometer-alt mr-3"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#campaigns" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('campaigns')">
+                            <i class="fas fa-bullhorn mr-3"></i>
+                            Campaigns
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#trending" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('trending')">
+                            <i class="fas fa-fire mr-3"></i>
+                            Trending Content
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#sellers" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('sellers')">
+                            <i class="fas fa-store mr-3"></i>
+                            Seller Management
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#categories" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('categories')">
+                            <i class="fas fa-tags mr-3"></i>
+                            Categories
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#analytics" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('analytics')">
+                            <i class="fas fa-chart-bar mr-3"></i>
+                            Analytics
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#users" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('users')">
+                            <i class="fas fa-users mr-3"></i>
+                            User Management
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#settings" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('settings')">
+                            <i class="fas fa-cog mr-3"></i>
+                            Platform Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        
+        <!-- Admin Profile -->
+        <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-gray-700">
+            <div class="flex items-center">
+                <div class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center text-white font-bold">
+                    A
+                </div>
+                <div class="ml-3">
+                    <p class="font-semibold">Admin User</p>
+                    <p class="text-sm text-gray-400">Super Admin</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content ml-64 min-h-screen">
+        <!-- Top Header -->
+        <header class="bg-white shadow-sm border-b">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button id="mobileMenuBtn" class="md:hidden mr-4 text-gray-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 id="pageTitle" class="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="relative text-gray-600 hover:text-gray-800">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span>
+                    </button>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600">Last updated: <span id="lastUpdated">Just now</span></span>
+                        <button onclick="refreshData()" class="text-gray-600 hover:text-gray-800">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    
+                    <button onclick="window.location.href='/'" class="btn-secondary">
+                        <i class="fas fa-external-link-alt mr-2"></i>
+                        View Site
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section-content p-6">
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Total Sellers</p>
+                            <p class="text-3xl font-bold text-gray-800">542</p>
+                            <p class="text-sm text-green-600">↗ +12% this month</p>
+                        </div>
+                        <div class="text-4xl text-purple-500">
+                            <i class="fas fa-store"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Active Campaigns</p>
+                            <p class="text-3xl font-bold text-gray-800">8</p>
+                            <p class="text-sm text-blue-600">2 ending soon</p>
+                        </div>
+                        <div class="text-4xl text-red-500">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Platform Revenue</p>
+                            <p class="text-3xl font-bold text-gray-800">₹2.4M</p>
+                            <p class="text-sm text-green-600">↗ +18% this month</p>
+                        </div>
+                        <div class="text-4xl text-green-500">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Daily Orders</p>
+                            <p class="text-3xl font-bold text-gray-800">1,847</p>
+                            <p class="text-sm text-green-600">↗ +5% today</p>
+                        </div>
+                        <div class="text-4xl text-orange-500">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="admin-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🚀 Quick Actions</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="createCampaign()" class="btn-admin p-4 text-center">
+                            <i class="fas fa-plus mb-2 block text-xl"></i>
+                            Create Campaign
+                        </button>
+                        <button onclick="manageTrending()" class="btn-admin p-4 text-center">
+                            <i class="fas fa-fire mb-2 block text-xl"></i>
+                            Update Trending
+                        </button>
+                        <button onclick="approveSellerOffers()" class="btn-admin p-4 text-center">
+                            <i class="fas fa-check mb-2 block text-xl"></i>
+                            Approve Offers
+                        </button>
+                        <button onclick="viewAnalytics()" class="btn-admin p-4 text-center">
+                            <i class="fas fa-chart-line mb-2 block text-xl"></i>
+                            View Analytics
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Platform Health</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Server Status</span>
+                            <span class="status-badge status-active">Online</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Payment Gateway</span>
+                            <span class="status-badge status-active">Connected</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">SMS Service</span>
+                            <span class="status-badge status-active">Active</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Email Service</span>
+                            <span class="status-badge status-pending">Maintenance</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity -->
+            <div class="admin-card p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">📈 Recent Platform Activity</h3>
+                <div class="data-table">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Activity</th>
+                                <th>User/Seller</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2 min ago</td>
+                                <td>New seller offer uploaded</td>
+                                <td>Fashion Hub (Rajesh Kumar)</td>
+                                <td><span class="status-badge status-pending">Pending Review</span></td>
+                                <td><button class="btn-admin text-sm">Review</button></td>
+                            </tr>
+                            <tr>
+                                <td>5 min ago</td>
+                                <td>Campaign performance alert</td>
+                                <td>Grand Opening Sale</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                                <td><button class="btn-secondary text-sm">View</button></td>
+                            </tr>
+                            <tr>
+                                <td>12 min ago</td>
+                                <td>New seller registration</td>
+                                <td>Urban Trends (Priya Sharma)</td>
+                                <td><span class="status-badge status-pending">Verification</span></td>
+                                <td><button class="btn-admin text-sm">Verify</button></td>
+                            </tr>
+                            <tr>
+                                <td>18 min ago</td>
+                                <td>Trending product updated</td>
+                                <td>Admin System</td>
+                                <td><span class="status-badge status-active">Live</span></td>
+                                <td><button class="btn-secondary text-sm">Edit</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Campaigns Section -->
+        <section id="campaigns" class="section-content p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Campaign Management</h2>
+                <button onclick="createCampaign()" class="btn-admin">
+                    <i class="fas fa-plus mr-2"></i>
+                    Create New Campaign
+                </button>
+            </div>
+            
+            <!-- Active Campaigns -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="admin-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">🎉 Grand Opening Sale</h3>
+                        <span class="status-badge status-active">Active</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">Platform-wide celebration campaign with up to 70% off</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Duration:</span>
+                            <span>Dec 1-31, 2024</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Participating Sellers:</span>
+                            <span>342 sellers</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Total Orders:</span>
+                            <span>12,847</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Revenue Generated:</span>
+                            <span>₹1.2M</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editCampaign('grand-opening')" class="btn-admin flex-1">Edit</button>
+                        <button onclick="viewCampaignAnalytics('grand-opening')" class="btn-secondary flex-1">Analytics</button>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">❄️ Winter Collection</h3>
+                        <span class="status-badge status-active">Active</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">Seasonal campaign featuring winter wear from local sellers</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Duration:</span>
+                            <span>Dec 15 - Jan 31, 2025</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Participating Sellers:</span>
+                            <span>156 sellers</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Total Orders:</span>
+                            <span>3,421</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Revenue Generated:</span>
+                            <span>₹485K</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editCampaign('winter-collection')" class="btn-admin flex-1">Edit</button>
+                        <button onclick="viewCampaignAnalytics('winter-collection')" class="btn-secondary flex-1">Analytics</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Campaign Performance Chart -->
+            <div class="admin-card p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Campaign Performance</h3>
+                <div class="chart-container">
+                    <div class="text-center text-gray-500">
+                        <i class="fas fa-chart-line text-6xl mb-4"></i>
+                        <p class="text-lg">Campaign Analytics Chart</p>
+                        <p class="text-sm">Real-time performance tracking</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Trending Content Section -->
+        <section id="trending" class="section-content p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Trending Content Management</h2>
+                <button onclick="addTrendingProduct()" class="btn-admin">
+                    <i class="fas fa-fire mr-2"></i>
+                    Add Trending Product
+                </button>
+            </div>
+            
+            <!-- Current Trending Products -->
+            <div class="admin-card p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🔥 Current Trending Products</h3>
+                <div class="data-table">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Product</th>
+                                <th>Seller</th>
+                                <th>Views (24h)</th>
+                                <th>Orders</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="text-red-500 font-bold">#1</span></td>
+                                <td>Polo T-Shirt</td>
+                                <td>Fashion Hub</td>
+                                <td>2,847</td>
+                                <td>156</td>
+                                <td><span class="status-badge status-active">Live</span></td>
+                                <td>
+                                    <button onclick="editTrendingProduct(1)" class="btn-admin text-sm mr-2">Edit</button>
+                                    <button onclick="removeTrendingProduct(1)" class="btn-secondary text-sm">Remove</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="text-red-500 font-bold">#2</span></td>
+                                <td>Slim Fit Jeans</td>
+                                <td>Style Corner</td>
+                                <td>2,134</td>
+                                <td>98</td>
+                                <td><span class="status-badge status-active">Live</span></td>
+                                <td>
+                                    <button onclick="editTrendingProduct(2)" class="btn-admin text-sm mr-2">Edit</button>
+                                    <button onclick="removeTrendingProduct(2)" class="btn-secondary text-sm">Remove</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="text-red-500 font-bold">#3</span></td>
+                                <td>Summer Dress</td>
+                                <td>Trendy Threads</td>
+                                <td>1,923</td>
+                                <td>87</td>
+                                <td><span class="status-badge status-active">Live</span></td>
+                                <td>
+                                    <button onclick="editTrendingProduct(3)" class="btn-admin text-sm mr-2">Edit</button>
+                                    <button onclick="removeTrendingProduct(3)" class="btn-secondary text-sm">Remove</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Trending Analytics -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="admin-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">📈 Trending Performance</h3>
+                    <div class="chart-container">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-fire text-6xl mb-4 text-red-500"></i>
+                            <p class="text-lg">Trending Analytics</p>
+                            <p class="text-sm">Product performance tracking</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🎯 Trending Categories</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">T-Shirts</span>
+                            <div class="flex items-center">
+                                <div class="w-32 bg-gray-200 rounded-full h-2 mr-3">
+                                    <div class="bg-red-500 h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                                <span class="text-sm font-semibold">85%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Jeans</span>
+                            <div class="flex items-center">
+                                <div class="w-32 bg-gray-200 rounded-full h-2 mr-3">
+                                    <div class="bg-red-500 h-2 rounded-full" style="width: 72%"></div>
+                                </div>
+                                <span class="text-sm font-semibold">72%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Dresses</span>
+                            <div class="flex items-center">
+                                <div class="w-32 bg-gray-200 rounded-full h-2 mr-3">
+                                    <div class="bg-red-500 h-2 rounded-full" style="width: 68%"></div>
+                                </div>
+                                <span class="text-sm font-semibold">68%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Footwear</span>
+                            <div class="flex items-center">
+                                <div class="w-32 bg-gray-200 rounded-full h-2 mr-3">
+                                    <div class="bg-red-500 h-2 rounded-full" style="width: 54%"></div>
+                                </div>
+                                <span class="text-sm font-semibold">54%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Seller Management Section -->
+        <section id="sellers" class="section-content p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Seller Management</h2>
+                <div class="flex space-x-3">
+                    <button onclick="exportSellerData()" class="btn-secondary">
+                        <i class="fas fa-download mr-2"></i>
+                        Export Data
+                    </button>
+                    <button onclick="inviteSeller()" class="btn-admin">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        Invite Seller
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Seller Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-green-600">487</p>
+                        <p class="text-sm text-gray-600">Verified Sellers</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-yellow-600">23</p>
+                        <p class="text-sm text-gray-600">Pending Verification</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-blue-600">156</p>
+                        <p class="text-sm text-gray-600">New This Month</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-red-600">8</p>
+                        <p class="text-sm text-gray-600">Suspended</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Seller List -->
+            <div class="admin-card p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">All Sellers</h3>
+                    <div class="flex items-center space-x-3">
+                        <input type="text" placeholder="Search sellers..." class="form-input w-64">
+                        <select class="form-input w-32">
+                            <option>All Status</option>
+                            <option>Verified</option>
+                            <option>Pending</option>
+                            <option>Suspended</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="data-table">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th>Seller</th>
+                                <th>Shop Name</th>
+                                <th>Location</th>
+                                <th>Products</th>
+                                <th>Revenue</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                            R
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold">Rajesh Kumar</p>
+                                            <p class="text-sm text-gray-500">rajesh@fashionhub.com</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Fashion Hub</td>
+                                <td>Mumbai, MH</td>
+                                <td>156</td>
+                                <td>₹2.4L</td>
+                                <td><span class="status-badge status-active">Verified</span></td>
+                                <td>
+                                    <button onclick="viewSellerDetails('rajesh')" class="btn-admin text-sm mr-2">View</button>
+                                    <button onclick="editSeller('rajesh')" class="btn-secondary text-sm">Edit</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                            P
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold">Priya Sharma</p>
+                                            <p class="text-sm text-gray-500">priya@stylecorner.com</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Style Corner</td>
+                                <td>Delhi, DL</td>
+                                <td>89</td>
+                                <td>₹1.8L</td>
+                                <td><span class="status-badge status-active">Verified</span></td>
+                                <td>
+                                    <button onclick="viewSellerDetails('priya')" class="btn-admin text-sm mr-2">View</button>
+                                    <button onclick="editSeller('priya')" class="btn-secondary text-sm">Edit</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                            A
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold">Amit Patel</p>
+                                            <p class="text-sm text-gray-500">amit@trendythreads.com</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Trendy Threads</td>
+                                <td>Bangalore, KA</td>
+                                <td>234</td>
+                                <td>₹3.1L</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                                <td>
+                                    <button onclick="viewSellerDetails('amit')" class="btn-admin text-sm mr-2">Review</button>
+                                    <button onclick="approveSeller('amit')" class="btn-admin text-sm">Approve</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Analytics Section -->
+        <section id="analytics" class="section-content p-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Platform Analytics</h2>
+            
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="admin-card p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">📊 Revenue Analytics</h3>
+                    <div class="chart-container h-48">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-chart-area text-4xl mb-2 text-green-500"></i>
+                            <p>Revenue Chart</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">👥 User Growth</h3>
+                    <div class="chart-container h-48">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-chart-line text-4xl mb-2 text-blue-500"></i>
+                            <p>User Growth Chart</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">🛒 Order Trends</h3>
+                    <div class="chart-container h-48">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-chart-bar text-4xl mb-2 text-orange-500"></i>
+                            <p>Order Trends Chart</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Detailed Analytics -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="admin-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🎯 Top Performing Categories</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                            <span class="font-semibold">T-Shirts</span>
+                            <span class="text-green-600 font-bold">₹485K</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                            <span class="font-semibold">Jeans</span>
+                            <span class="text-green-600 font-bold">₹367K</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                            <span class="font-semibold">Dresses</span>
+                            <span class="text-green-600 font-bold">₹298K</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                            <span class="font-semibold">Footwear</span>
+                            <span class="text-green-600 font-bold">₹234K</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🏆 Top Sellers</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                            <div class="flex items-center">
+                                <span class="text-yellow-500 mr-2">🥇</span>
+                                <span class="font-semibold">Fashion Hub</span>
+                            </div>
+                            <span class="text-green-600 font-bold">₹2.4L</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                            <div class="flex items-center">
+                                <span class="text-gray-400 mr-2">🥈</span>
+                                <span class="font-semibold">Trendy Threads</span>
+                            </div>
+                            <span class="text-green-600 font-bold">₹1.9L</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                            <div class="flex items-center">
+                                <span class="text-orange-500 mr-2">🥉</span>
+                                <span class="font-semibold">Style Corner</span>
+                            </div>
+                            <span class="text-green-600 font-bold">₹1.6L</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Other sections (users, categories, settings) would follow similar patterns -->
+        <section id="users" class="section-content p-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">User Management</h2>
+            <div class="admin-card p-6">
+                <p class="text-gray-600">User management features coming soon...</p>
+            </div>
+        </section>
+        
+        <section id="categories" class="section-content p-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Category Management</h2>
+            <div class="admin-card p-6">
+                <p class="text-gray-600">Category management features coming soon...</p>
+            </div>
+        </section>
+        
+        <section id="settings" class="section-content p-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Platform Settings</h2>
+            <div class="admin-card p-6">
+                <p class="text-gray-600">Platform settings coming soon...</p>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Modals -->
+    <div id="campaignModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Create New Campaign</h3>
+                <button onclick="closeCampaignModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="submitCampaign(event)">
+                <div class="form-group">
+                    <label class="form-label">Campaign Name</label>
+                    <input type="text" class="form-input" placeholder="Enter campaign name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" rows="3" placeholder="Campaign description"></textarea>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="date" class="form-input" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Discount Type</label>
+                    <select class="form-input">
+                        <option>Percentage Off</option>
+                        <option>Fixed Amount Off</option>
+                        <option>Buy X Get Y</option>
+                        <option>Free Shipping</option>
+                    </select>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeCampaignModal()" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-admin">Create Campaign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        /**
+         * LocalWear Admin Dashboard JavaScript
+         * Handles all admin functionality and UI interactions
+         */
+        
+        const AdminDashboard = {
+            currentSection: 'dashboard',
+            
+            init() {
+                this.setupEventListeners();
+                this.updateLastUpdated();
+                this.startAutoRefresh();
+            },
+            
+            setupEventListeners() {
+                // Mobile menu toggle
+                const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+                const sidebar = document.getElementById('sidebar');
+                const mobileOverlay = document.getElementById('mobileOverlay');
+                
+                if (mobileMenuBtn) {
+                    mobileMenuBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('mobile-open');
+                        mobileOverlay.classList.toggle('hidden');
+                    });
+                }
+                
+                if (mobileOverlay) {
+                    mobileOverlay.addEventListener('click', () => {
+                        sidebar.classList.remove('mobile-open');
+                        mobileOverlay.classList.add('hidden');
+                    });
+                }
+                
+                // Auto-update timestamp
+                setInterval(() => {
+                    this.updateLastUpdated();
+                }, 60000); // Update every minute
+            },
+            
+            updateLastUpdated() {
+                const lastUpdatedElement = document.getElementById('lastUpdated');
+                if (lastUpdatedElement) {
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString('en-US', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                    lastUpdatedElement.textContent = timeString;
+                }
+            },
+            
+            startAutoRefresh() {
+                // Auto-refresh dashboard data every 5 minutes
+                setInterval(() => {
+                    if (this.currentSection === 'dashboard') {
+                        this.refreshDashboardData();
+                    }
+                }, 300000);
+            },
+            
+            refreshDashboardData() {
+                console.log('Refreshing dashboard data...');
+                // In real implementation, fetch fresh data from API
+                this.showNotification('Dashboard data refreshed', 'success');
+            },
+            
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span>${message}</span>
+                        <button onclick="this.parentElement.parentElement.remove()" class="ml-4">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+        };
+        
+        // Section Management
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section-content');
+            sections.forEach(section => section.classList.add('hidden'));
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+            
+            // Update sidebar active state
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+            sidebarItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${sectionId}`) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Update page title
+            const titles = {
+                dashboard: 'Dashboard Overview',
+                campaigns: 'Campaign Management',
+                trending: 'Trending Content Management',
+                sellers: 'Seller Management',
+                categories: 'Category Management',
+                analytics: 'Platform Analytics',
+                users: 'User Management',
+                settings: 'Platform Settings'
+            };
+            
+            const pageTitle = document.getElementById('pageTitle');
+            if (pageTitle && titles[sectionId]) {
+                pageTitle.textContent = titles[sectionId];
+            }
+            
+            AdminDashboard.currentSection = sectionId;
+            
+            // Close mobile menu if open
+            const sidebar = document.getElementById('sidebar');
+            const mobileOverlay = document.getElementById('mobileOverlay');
+            if (sidebar && mobileOverlay) {
+                sidebar.classList.remove('mobile-open');
+                mobileOverlay.classList.add('hidden');
+            }
+        }
+        
+        // Campaign Management
+        function createCampaign() {
+            const modal = document.getElementById('campaignModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+        
+        function closeCampaignModal() {
+            const modal = document.getElementById('campaignModal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+        
+        function submitCampaign(event) {
+            event.preventDefault();
+            AdminDashboard.showNotification('Campaign created successfully!', 'success');
+            closeCampaignModal();
+        }
+        
+        function editCampaign(campaignId) {
+            AdminDashboard.showNotification(`Editing campaign: ${campaignId}`, 'info');
+        }
+        
+        function viewCampaignAnalytics(campaignId) {
+            AdminDashboard.showNotification(`Viewing analytics for: ${campaignId}`, 'info');
+        }
+        
+        // Trending Management
+        function manageTrending() {
+            showSection('trending');
+        }
+        
+        function addTrendingProduct() {
+            AdminDashboard.showNotification('Add trending product modal would open here', 'info');
+        }
+        
+        function editTrendingProduct(rank) {
+            AdminDashboard.showNotification(`Editing trending product #${rank}`, 'info');
+        }
+        
+        function removeTrendingProduct(rank) {
+            if (confirm(`Remove trending product #${rank}?`)) {
+                AdminDashboard.showNotification(`Trending product #${rank} removed`, 'success');
+            }
+        }
+        
+        // Seller Management
+        function approveSellerOffers() {
+            showSection('sellers');
+            AdminDashboard.showNotification('Showing pending seller offers for approval', 'info');
+        }
+        
+        function viewSellerDetails(sellerId) {
+            AdminDashboard.showNotification(`Viewing details for seller: ${sellerId}`, 'info');
+        }
+        
+        function editSeller(sellerId) {
+            AdminDashboard.showNotification(`Editing seller: ${sellerId}`, 'info');
+        }
+        
+        function approveSeller(sellerId) {
+            if (confirm(`Approve seller: ${sellerId}?`)) {
+                AdminDashboard.showNotification(`Seller ${sellerId} approved successfully!`, 'success');
+            }
+        }
+        
+        function inviteSeller() {
+            AdminDashboard.showNotification('Invite seller modal would open here', 'info');
+        }
+        
+        function exportSellerData() {
+            AdminDashboard.showNotification('Exporting seller data...', 'info');
+            // Simulate export
+            setTimeout(() => {
+                AdminDashboard.showNotification('Seller data exported successfully!', 'success');
+            }, 2000);
+        }
+        
+        // Analytics
+        function viewAnalytics() {
+            showSection('analytics');
+        }
+        
+        // General Functions
+        function refreshData() {
+            AdminDashboard.showNotification('Refreshing data...', 'info');
+            AdminDashboard.refreshDashboardData();
+        }
+        
+        // Initialize dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            AdminDashboard.init();
+        });
+        
+        // Handle browser back/forward
+        window.addEventListener('popstate', (event) => {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                showSection(hash);
+            }
+        });
+        
+        // Update URL when section changes
+        const originalShowSection = showSection;
+        showSection = function(sectionId) {
+            originalShowSection(sectionId);
+            history.pushState(null, null, `#${sectionId}`);
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'975504f8d4368031',t:'MTc1NjIyOTAzMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

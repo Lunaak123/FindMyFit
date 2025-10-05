@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>LocalWear Seller Dashboard - Manage Your Store</title>
+    <meta name="description" content="LocalWear seller dashboard for managing products, offers, orders, and growing your local fashion business.">
+    <meta name="keywords" content="seller dashboard, local fashion, manage products, online store">
+    
+    <!-- External Stylesheets -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* CSS Custom Properties */
+        :root {
+            --seller-primary: #059669;
+            --seller-secondary: #047857;
+            --seller-accent: #10b981;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --info-color: #3b82f6;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --border-radius: 0.5rem;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Seller Theme */
+        .seller-gradient {
+            background: linear-gradient(135deg, var(--seller-primary) 0%, var(--seller-secondary) 100%);
+        }
+        
+        .seller-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+        
+        .seller-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+            transition: var(--transition);
+        }
+        
+        .sidebar-item {
+            transition: var(--transition);
+            border-radius: 0.5rem;
+            margin: 0.25rem 0;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+        
+        .sidebar-item.active {
+            background: var(--seller-primary);
+            color: white;
+        }
+        
+        /* Stats Cards */
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--seller-primary), var(--seller-accent));
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* Product Cards */
+        .product-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #9ca3af;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-draft {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        /* Action Buttons */
+        .btn-seller {
+            background: var(--seller-primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-seller:hover {
+            background: var(--seller-secondary);
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--seller-primary);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification-success {
+            background: var(--success-color);
+        }
+        
+        .notification-error {
+            background: var(--error-color);
+        }
+        
+        .notification-warning {
+            background: var(--warning-color);
+        }
+        
+        .notification-info {
+            background: var(--info-color);
+        }
+        
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+            }
+            
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Data Sync Indicator */
+        .sync-indicator {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            background: var(--seller-primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            z-index: 50;
+            transition: var(--transition);
+        }
+        
+        .sync-indicator.syncing {
+            background: var(--warning-color);
+        }
+        
+        .sync-indicator.error {
+            background: var(--error-color);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden md:hidden"></div>
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed left-0 top-0 h-full w-64 text-white z-50">
+        <div class="p-6">
+            <div class="flex items-center mb-8">
+                <div class="text-2xl font-bold">
+                    <span class="text-green-400">🏪</span> LocalWear Seller
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#dashboard" class="sidebar-item active flex items-center p-3 text-white" onclick="showSection('dashboard')">
+                            <i class="fas fa-tachometer-alt mr-3"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#products" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('products')">
+                            <i class="fas fa-box mr-3"></i>
+                            My Products
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#offers" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('offers')">
+                            <i class="fas fa-tags mr-3"></i>
+                            Special Offers
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#orders" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('orders')">
+                            <i class="fas fa-shopping-cart mr-3"></i>
+                            Orders
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#analytics" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('analytics')">
+                            <i class="fas fa-chart-bar mr-3"></i>
+                            Analytics
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#campaigns" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('campaigns')">
+                            <i class="fas fa-bullhorn mr-3"></i>
+                            Campaigns
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#profile" class="sidebar-item flex items-center p-3 text-gray-300 hover:text-white" onclick="showSection('profile')">
+                            <i class="fas fa-user mr-3"></i>
+                            Shop Profile
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        
+        <!-- Seller Profile -->
+        <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-gray-700">
+            <div class="flex items-center">
+                <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-bold">
+                    R
+                </div>
+                <div class="ml-3">
+                    <p class="font-semibold">Fashion Hub</p>
+                    <p class="text-sm text-gray-400">Rajesh Kumar</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content ml-64 min-h-screen">
+        <!-- Top Header -->
+        <header class="bg-white shadow-sm border-b">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button id="mobileMenuBtn" class="md:hidden mr-4 text-gray-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 id="pageTitle" class="text-2xl font-bold text-gray-800">Seller Dashboard</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="relative text-gray-600 hover:text-gray-800">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-green-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">2</span>
+                    </button>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600">Store Status:</span>
+                        <span class="status-badge status-active">Live</span>
+                    </div>
+                    
+                    <button onclick="window.open('/', '_blank')" class="btn-secondary">
+                        <i class="fas fa-external-link-alt mr-2"></i>
+                        View Store
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section-content p-6">
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Total Products</p>
+                            <p class="text-3xl font-bold text-gray-800" id="totalProducts">156</p>
+                            <p class="text-sm text-green-600">↗ +8 this week</p>
+                        </div>
+                        <div class="text-4xl text-blue-500">
+                            <i class="fas fa-box"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Monthly Revenue</p>
+                            <p class="text-3xl font-bold text-gray-800" id="monthlyRevenue">₹2.4L</p>
+                            <p class="text-sm text-green-600">↗ +15% this month</p>
+                        </div>
+                        <div class="text-4xl text-green-500">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Active Orders</p>
+                            <p class="text-3xl font-bold text-gray-800" id="activeOrders">23</p>
+                            <p class="text-sm text-blue-600">5 pending shipment</p>
+                        </div>
+                        <div class="text-4xl text-orange-500">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Store Views</p>
+                            <p class="text-3xl font-bold text-gray-800" id="storeViews">1,847</p>
+                            <p class="text-sm text-green-600">↗ +12% today</p>
+                        </div>
+                        <div class="text-4xl text-purple-500">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="seller-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🚀 Quick Actions</h3>
+                    <a href="seller-upload.html" onclick="addNewProduct()"><div class="grid grid-cols-2 gap-4">
+                        <button   class="btn-seller p-4 text-center">
+                            <i class="fas fa-plus mb-2 block text-xl"></i>
+                            Add Product to upload new items
+                        </button></a>
+                        <button onclick="createOffer()" class="btn-seller p-4 text-center">
+                            <i class="fas fa-percent mb-2 block text-xl"></i>
+                            Create Offer
+                        </button>
+                        <button onclick="viewOrders()" class="btn-seller p-4 text-center">
+                            <i class="fas fa-list mb-2 block text-xl"></i>
+                            View Orders
+                        </button>
+                        <button onclick="updateProfile()" class="btn-seller p-4 text-center">
+                            <i class="fas fa-edit mb-2 block text-xl"></i>
+                            Update Profile
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="seller-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Performance Summary</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Product Views</span>
+                            <span class="font-bold text-green-600">+24%</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Conversion Rate</span>
+                            <span class="font-bold text-green-600">3.2%</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Customer Rating</span>
+                            <span class="font-bold text-yellow-600">4.8 ⭐</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Response Time</span>
+                            <span class="font-bold text-blue-600">< 2 hours</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity -->
+            <div class="seller-card p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">📈 Recent Activity</h3>
+                <div class="space-y-4" id="recentActivity">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-sm mr-3">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">New order received</p>
+                                <p class="text-sm text-gray-500">Polo T-Shirt - Size M</p>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-500">2 min ago</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm mr-3">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">Product viewed</p>
+                                <p class="text-sm text-gray-500">Slim Fit Jeans got 15 new views</p>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-500">5 min ago</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white text-sm mr-3">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">New review received</p>
+                                <p class="text-sm text-gray-500">5-star rating for Summer Dress</p>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-500">12 min ago</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Products Section -->
+        <section id="products" class="section-content p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">My Products</h2>
+                <button onclick="addNewProduct()" class="btn-seller">
+                    <i class="fas fa-plus mr-2"></i>
+                    Add New Product
+                </button>
+            </div>
+            
+            <!-- Product Filters -->
+            <div class="seller-card p-4 mb-6">
+                <div class="flex flex-wrap items-center gap-4">
+                    <select class="form-input w-auto" onchange="filterProducts(this.value)">
+                        <option value="all">All Products</option>
+                        <option value="active">Active</option>
+                        <option value="draft">Draft</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                    
+                    <select class="form-input w-auto" onchange="filterByCategory(this.value)">
+                        <option value="all">All Categories</option>
+                        <option value="tshirts">T-Shirts</option>
+                        <option value="jeans">Jeans</option>
+                        <option value="dresses">Dresses</option>
+                        <option value="footwear">Footwear</option>
+                    </select>
+                    
+                    <input type="text" placeholder="Search products..." class="form-input w-64" onkeyup="searchProducts(this.value)">
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 product-grid" id="productsGrid">
+                <!-- Product cards will be dynamically generated -->
+            </div>
+        </section>
+        
+        <!-- Offers Section -->
+        <section id="offers" class="section-content p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Special Offers</h2>
+                <button onclick="createOffer()" class="btn-seller">
+                    <i class="fas fa-plus mr-2"></i>
+                    Create New Offer
+                </button>
+            </div>
+            
+            <!-- Active Offers -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="offersGrid">
+                <!-- Offers will be dynamically generated -->
+            </div>
+        </section>
+        
+        <!-- Orders Section -->
+        <section id="orders" class="section-content p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Orders Management</h2>
+                <button onclick="exportOrders()" class="btn-secondary">
+                    <i class="fas fa-download mr-2"></i>
+                    Export Orders
+                </button>
+            </div>
+            
+            <!-- Orders List -->
+            <div class="seller-card p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left p-3">Order ID</th>
+                                <th class="text-left p-3">Customer</th>
+                                <th class="text-left p-3">Product</th>
+                                <th class="text-left p-3">Amount</th>
+                                <th class="text-left p-3">Status</th>
+                                <th class="text-left p-3">Date</th>
+                                <th class="text-left p-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <!-- Orders will be dynamically generated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Analytics Section -->
+        <section id="analytics" class="section-content p-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Analytics & Insights</h2>
+            
+            <!-- Analytics Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="seller-card p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">📊 Sales Trend</h3>
+                    <div class="h-64 flex items-center justify-center bg-gray-50 rounded">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-chart-line text-4xl mb-2"></i>
+                            <p>Sales Analytics Chart</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="seller-card p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">👥 Customer Insights</h3>
+                    <div class="h-64 flex items-center justify-center bg-gray-50 rounded">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-users text-4xl mb-2"></i>
+                            <p>Customer Analytics Chart</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Top Products -->
+            <div class="seller-card p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🏆 Top Performing Products</h3>
+                <div class="space-y-4" id="topProducts">
+                    <!-- Top products will be dynamically generated -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Campaigns Section -->
+        <section id="campaigns" class="section-content p-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Platform Campaigns</h2>
+            
+            <!-- Available Campaigns -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="campaignsGrid">
+                <!-- Campaigns will be dynamically generated -->
+            </div>
+        </section>
+        
+        <!-- Profile Section -->
+        <section id="profile" class="section-content p-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Shop Profile</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="seller-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Basic Information</h3>
+                    <form onsubmit="updateShopProfile(event)">
+                        <div class="form-group">
+                            <label class="form-label">Shop Name</label>
+                            <input type="text" class="form-input" value="Fashion Hub" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Owner Name</label>
+                            <input type="text" class="form-input" value="Rajesh Kumar" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" value="rajesh@fashionhub.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-input" value="+91 98765 43210" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Shop Description</label>
+                            <textarea class="form-input" rows="4" placeholder="Tell customers about your shop...">Premium fashion store offering trendy and comfortable clothing for all occasions.</textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-seller">
+                            <i class="fas fa-save mr-2"></i>
+                            Save Changes
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="seller-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Shop Settings</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Shop Status</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Accept New Orders</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Email Notifications</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Processing Time (days)</label>
+                            <select class="form-input">
+                                <option>1-2 days</option>
+                                <option>3-5 days</option>
+                                <option>1 week</option>
+                                <option>2 weeks</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Shipping Areas</label>
+                            <input type="text" class="form-input" value="Mumbai, Pune, Nashik" placeholder="Enter delivery areas">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Modals -->
+    
+    <!-- Add Product Modal -->
+    <div id="productModal" class="modal hidden">
+        <div class="modal-content">
+            <a href="seller-upload.html"><div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Add New Product</h3>
+                <button class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button></a>
+            </div>
+            
+            <form onsubmit="submitProduct(event)">
+                <div class="form-group">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-input" placeholder="Enter product name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-input" required>
+                        <option value="">Select category</option>
+                        <option value="tshirts">T-Shirts</option>
+                        <option value="jeans">Jeans</option>
+                        <option value="dresses">Dresses</option>
+                        <option value="footwear">Footwear</option>
+                        <option value="accessories">Accessories</option>
+                    </select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">Price (₹)</label>
+                        <input type="number" class="form-input" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Discount (%)</label>
+                        <input type="number" class="form-input" placeholder="0" min="0" max="100">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" rows="3" placeholder="Product description"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Available Sizes</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" value="XS"> XS
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" value="S"> S
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" value="M"> M
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" value="L"> L
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" value="XL"> XL
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" value="XXL"> XXL
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Stock Quantity</label>
+                    <input type="number" class="form-input" placeholder="0" required>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeProductModal()" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-seller">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Create Offer Modal -->
+    <div id="offerModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Create Special Offer</h3>
+                <button onclick="closeOfferModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="submitOffer(event)">
+                <div class="form-group">
+                    <label class="form-label">Offer Title</label>
+                    <input type="text" class="form-input" placeholder="e.g., Weekend Sale" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Offer Type</label>
+                    <select class="form-input" required>
+                        <option value="">Select offer type</option>
+                        <option value="percentage">Percentage Discount</option>
+                        <option value="fixed">Fixed Amount Off</option>
+                        <option value="bogo">Buy One Get One</option>
+                        <option value="bundle">Bundle Deal</option>
+                    </select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">Discount Value</label>
+                        <input type="number" class="form-input" placeholder="e.g., 20" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Minimum Order (₹)</label>
+                        <input type="number" class="form-input" placeholder="0">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="date" class="form-input" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Applicable Products</label>
+                    <select class="form-input" multiple>
+                        <option value="all">All Products</option>
+                        <option value="tshirts">T-Shirts</option>
+                        <option value="jeans">Jeans</option>
+                        <option value="dresses">Dresses</option>
+                    </select>
+                    <p class="text-sm text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple</p>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeOfferModal()" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-seller">Create Offer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Sync Indicator -->
+    <div id="syncIndicator" class="sync-indicator">
+        <i class="fas fa-sync-alt mr-2"></i>
+        <span>Synced</span>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        /**
+         * LocalWear Seller Dashboard JavaScript
+         * Handles all seller functionality and real-time updates
+         */
+        
+        const SellerDashboard = {
+            currentSection: 'dashboard',
+            products: [],
+            offers: [],
+            orders: [],
+            syncStatus: 'synced',
+            
+            init() {
+                this.setupEventListeners();
+                this.loadInitialData();
+                this.startRealTimeSync();
+                this.updateStats();
+            },
+            
+            setupEventListeners() {
+                // Mobile menu toggle
+                const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+                const sidebar = document.getElementById('sidebar');
+                const mobileOverlay = document.getElementById('mobileOverlay');
+                
+                if (mobileMenuBtn) {
+                    mobileMenuBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('mobile-open');
+                        mobileOverlay.classList.toggle('hidden');
+                    });
+                }
+                
+                if (mobileOverlay) {
+                    mobileOverlay.addEventListener('click', () => {
+                        sidebar.classList.remove('mobile-open');
+                        mobileOverlay.classList.add('hidden');
+                    });
+                }
+            },
+            
+            loadInitialData() {
+                // Load sample products
+                this.products = [
+                    {
+                        id: 1,
+                        name: 'Premium Polo T-Shirt',
+                        category: 'tshirts',
+                        price: 899,
+                        discount: 20,
+                        status: 'active',
+                        stock: 45,
+                        views: 234,
+                        orders: 12
+                    },
+                    {
+                        id: 2,
+                        name: 'Slim Fit Jeans',
+                        category: 'jeans',
+                        price: 1599,
+                        discount: 15,
+                        status: 'active',
+                        stock: 23,
+                        views: 189,
+                        orders: 8
+                    },
+                    {
+                        id: 3,
+                        name: 'Summer Floral Dress',
+                        category: 'dresses',
+                        price: 1299,
+                        discount: 0,
+                        status: 'draft',
+                        stock: 15,
+                        views: 67,
+                        orders: 3
+                    },
+                    {
+                        id: 4,
+                        name: 'Casual Sneakers',
+                        category: 'footwear',
+                        price: 2199,
+                        discount: 25,
+                        status: 'active',
+                        stock: 12,
+                        views: 156,
+                        orders: 6
+                    }
+                ];
+                
+                // Load sample offers
+                this.offers = [
+                    {
+                        id: 1,
+                        title: 'Weekend Flash Sale',
+                        type: 'percentage',
+                        value: 30,
+                        minOrder: 1000,
+                        startDate: '2024-12-21',
+                        endDate: '2024-12-22',
+                        status: 'active',
+                        products: ['all']
+                    },
+                    {
+                        id: 2,
+                        title: 'Buy 2 Get 1 Free',
+                        type: 'bogo',
+                        value: 0,
+                        minOrder: 0,
+                        startDate: '2024-12-20',
+                        endDate: '2024-12-31',
+                        status: 'active',
+                        products: ['tshirts']
+                    }
+                ];
+                
+                // Load sample orders
+                this.orders = [
+                    {
+                        id: 'ORD001',
+                        customer: 'Priya Sharma',
+                        product: 'Premium Polo T-Shirt',
+                        amount: 719,
+                        status: 'pending',
+                        date: '2024-12-20'
+                    },
+                    {
+                        id: 'ORD002',
+                        customer: 'Amit Patel',
+                        product: 'Slim Fit Jeans',
+                        amount: 1359,
+                        status: 'shipped',
+                        date: '2024-12-19'
+                    },
+                    {
+                        id: 'ORD003',
+                        customer: 'Sneha Reddy',
+                        product: 'Casual Sneakers',
+                        amount: 1649,
+                        status: 'delivered',
+                        date: '2024-12-18'
+                    }
+                ];
+                
+                this.renderProducts();
+                this.renderOffers();
+                this.renderOrders();
+                this.renderTopProducts();
+                this.renderCampaigns();
+            },
+            
+            startRealTimeSync() {
+                // Simulate real-time updates
+                setInterval(() => {
+                    this.simulateRealTimeUpdate();
+                }, 30000); // Every 30 seconds
+                
+                // Update sync indicator
+                setInterval(() => {
+                    this.updateSyncIndicator();
+                }, 5000); // Every 5 seconds
+            },
+            
+            simulateRealTimeUpdate() {
+                // Simulate new order
+                if (Math.random() > 0.7) {
+                    this.addNewOrder();
+                }
+                
+                // Simulate product view updates
+                this.products.forEach(product => {
+                    if (Math.random() > 0.5) {
+                        product.views += Math.floor(Math.random() * 5) + 1;
+                    }
+                });
+                
+                this.updateStats();
+                this.showNotification('Data updated in real-time', 'info');
+            },
+            
+            addNewOrder() {
+                const customers = ['Rahul Singh', 'Kavya Nair', 'Arjun Mehta', 'Pooja Gupta'];
+                const newOrder = {
+                    id: `ORD${String(this.orders.length + 1).padStart(3, '0')}`,
+                    customer: customers[Math.floor(Math.random() * customers.length)],
+                    product: this.products[Math.floor(Math.random() * this.products.length)].name,
+                    amount: Math.floor(Math.random() * 2000) + 500,
+                    status: 'pending',
+                    date: new Date().toISOString().split('T')[0]
+                };
+                
+                this.orders.unshift(newOrder);
+                this.renderOrders();
+                this.addRecentActivity('New order received', newOrder.product, 'shopping-cart', 'green');
+                this.showNotification(`New order: ${newOrder.id}`, 'success');
+            },
+            
+            addRecentActivity(title, description, icon, color) {
+                const activityContainer = document.getElementById('recentActivity');
+                if (activityContainer) {
+                    const activityItem = document.createElement('div');
+                    activityItem.className = 'flex items-center justify-between p-3 bg-gray-50 rounded';
+                    activityItem.innerHTML = `
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-${color}-500 rounded-full flex items-center justify-center text-white text-sm mr-3">
+                                <i class="fas fa-${icon}"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">${title}</p>
+                                <p class="text-sm text-gray-500">${description}</p>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-500">Just now</span>
+                    `;
+                    
+                    activityContainer.insertBefore(activityItem, activityContainer.firstChild);
+                    
+                    // Keep only last 5 activities
+                    while (activityContainer.children.length > 5) {
+                        activityContainer.removeChild(activityContainer.lastChild);
+                    }
+                }
+            },
+            
+            updateStats() {
+                // Update dashboard stats
+                document.getElementById('totalProducts').textContent = this.products.length;
+                document.getElementById('activeOrders').textContent = this.orders.filter(o => o.status === 'pending').length;
+                
+                const totalRevenue = this.orders.reduce((sum, order) => sum + order.amount, 0);
+                document.getElementById('monthlyRevenue').textContent = `₹${(totalRevenue / 1000).toFixed(1)}K`;
+                
+                const totalViews = this.products.reduce((sum, product) => sum + product.views, 0);
+                document.getElementById('storeViews').textContent = totalViews.toLocaleString();
+            },
+            
+            updateSyncIndicator() {
+                const indicator = document.getElementById('syncIndicator');
+                const icon = indicator.querySelector('i');
+                const text = indicator.querySelector('span');
+                
+                if (this.syncStatus === 'syncing') {
+                    indicator.className = 'sync-indicator syncing';
+                    icon.className = 'fas fa-sync-alt fa-spin mr-2';
+                    text.textContent = 'Syncing...';
+                } else if (this.syncStatus === 'error') {
+                    indicator.className = 'sync-indicator error';
+                    icon.className = 'fas fa-exclamation-triangle mr-2';
+                    text.textContent = 'Sync Error';
+                } else {
+                    indicator.className = 'sync-indicator';
+                    icon.className = 'fas fa-check mr-2';
+                    text.textContent = 'Synced';
+                }
+            },
+            
+            renderProducts() {
+                const grid = document.getElementById('productsGrid');
+                if (!grid) return;
+                
+                grid.innerHTML = this.products.map(product => `
+                    <div class="product-card">
+                        <div class="product-image">
+                            ${this.getProductIcon(product.category)}
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-gray-800">${product.name}</h3>
+                                <span class="status-badge status-${product.status}">${product.status}</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-3">${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</p>
+                            
+                            <div class="flex justify-between items-center mb-3">
+                                <div>
+                                    <span class="text-lg font-bold text-green-600">₹${product.price - (product.price * product.discount / 100)}</span>
+                                    ${product.discount > 0 ? `<span class="text-sm text-gray-500 line-through ml-2">₹${product.price}</span>` : ''}
+                                </div>
+                                ${product.discount > 0 ? `<span class="text-sm bg-red-100 text-red-600 px-2 py-1 rounded">${product.discount}% OFF</span>` : ''}
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-2 text-center text-sm mb-4">
+                                <div>
+                                    <p class="font-semibold">${product.stock}</p>
+                                    <p class="text-gray-500">Stock</p>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">${product.views}</p>
+                                    <p class="text-gray-500">Views</p>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">${product.orders}</p>
+                                    <p class="text-gray-500">Orders</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-2">
+                                <button onclick="editProduct(${product.id})" class="btn-seller flex-1 text-sm">Edit</button>
+                                <button onclick="toggleProductStatus(${product.id})" class="btn-secondary flex-1 text-sm">
+                                    ${product.status === 'active' ? 'Deactivate' : 'Activate'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+            
+            renderOffers() {
+                const grid = document.getElementById('offersGrid');
+                if (!grid) return;
+                
+                grid.innerHTML = this.offers.map(offer => `
+                    <div class="seller-card p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">${offer.title}</h3>
+                            <span class="status-badge status-${offer.status}">${offer.status}</span>
+                        </div>
+                        
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Type:</span>
+                                <span class="font-semibold">${this.getOfferTypeLabel(offer.type)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Value:</span>
+                                <span class="font-semibold">${offer.type === 'percentage' ? offer.value + '%' : '₹' + offer.value}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Min Order:</span>
+                                <span class="font-semibold">₹${offer.minOrder}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Duration:</span>
+                                <span class="font-semibold">${offer.startDate} to ${offer.endDate}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <button onclick="editOffer(${offer.id})" class="btn-seller flex-1">Edit</button>
+                            <button onclick="toggleOffer(${offer.id})" class="btn-secondary flex-1">
+                                ${offer.status === 'active' ? 'Deactivate' : 'Activate'}
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+            
+            renderOrders() {
+                const table = document.getElementById('ordersTable');
+                if (!table) return;
+                
+                table.innerHTML = this.orders.map(order => `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-3 font-semibold">${order.id}</td>
+                        <td class="p-3">${order.customer}</td>
+                        <td class="p-3">${order.product}</td>
+                        <td class="p-3 font-semibold text-green-600">₹${order.amount}</td>
+                        <td class="p-3">
+                            <span class="status-badge status-${order.status === 'pending' ? 'pending' : order.status === 'shipped' ? 'active' : 'inactive'}">
+                                ${order.status}
+                            </span>
+                        </td>
+                        <td class="p-3">${order.date}</td>
+                        <td class="p-3">
+                            <button onclick="viewOrder('${order.id}')" class="btn-seller text-sm mr-2">View</button>
+                            ${order.status === 'pending' ? `<button onclick="updateOrderStatus('${order.id}', 'shipped')" class="btn-secondary text-sm">Ship</button>` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            },
+            
+            renderTopProducts() {
+                const container = document.getElementById('topProducts');
+                if (!container) return;
+                
+                const sortedProducts = [...this.products].sort((a, b) => b.orders - a.orders);
+                
+                container.innerHTML = sortedProducts.slice(0, 5).map((product, index) => `
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div class="flex items-center">
+                            <span class="text-2xl mr-3">${index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏅'}</span>
+                            <div>
+                                <p class="font-semibold">${product.name}</p>
+                                <p class="text-sm text-gray-500">${product.orders} orders • ${product.views} views</p>
+                            </div>
+                        </div>
+                        <span class="font-bold text-green-600">₹${(product.orders * (product.price - (product.price * product.discount / 100))).toLocaleString()}</span>
+                    </div>
+                `).join('');
+            },
+            
+            renderCampaigns() {
+                const grid = document.getElementById('campaignsGrid');
+                if (!grid) return;
+                
+                const campaigns = [
+                    {
+                        id: 1,
+                        title: 'Grand Opening Sale',
+                        description: 'Platform-wide celebration with up to 70% off',
+                        duration: 'Dec 1-31, 2024',
+                        participants: 342,
+                        status: 'active',
+                        joined: true
+                    },
+                    {
+                        id: 2,
+                        title: 'Winter Collection',
+                        description: 'Seasonal campaign for winter wear',
+                        duration: 'Dec 15 - Jan 31, 2025',
+                        participants: 156,
+                        status: 'active',
+                        joined: false
+                    }
+                ];
+                
+                grid.innerHTML = campaigns.map(campaign => `
+                    <div class="seller-card p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">${campaign.title}</h3>
+                            <span class="status-badge status-${campaign.status}">${campaign.status}</span>
+                        </div>
+                        
+                        <p class="text-gray-600 mb-4">${campaign.description}</p>
+                        
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Duration:</span>
+                                <span class="font-semibold">${campaign.duration}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Participants:</span>
+                                <span class="font-semibold">${campaign.participants} sellers</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="toggleCampaignParticipation(${campaign.id})" class="btn-seller w-full">
+                            ${campaign.joined ? 'Leave Campaign' : 'Join Campaign'}
+                        </button>
+                    </div>
+                `).join('');
+            },
+            
+            getProductIcon(category) {
+                const icons = {
+                    tshirts: '👕',
+                    jeans: '👖',
+                    dresses: '👗',
+                    footwear: '👟',
+                    accessories: '👜'
+                };
+                return icons[category] || '📦';
+            },
+            
+            getOfferTypeLabel(type) {
+                const labels = {
+                    percentage: 'Percentage Off',
+                    fixed: 'Fixed Amount Off',
+                    bogo: 'Buy One Get One',
+                    bundle: 'Bundle Deal'
+                };
+                return labels[type] || type;
+            },
+            
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span>${message}</span>
+                        <button onclick="this.parentElement.parentElement.remove()" class="ml-4">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+        };
+        
+        // Section Management
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section-content');
+            sections.forEach(section => section.classList.add('hidden'));
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+            
+            // Update sidebar active state
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+            sidebarItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${sectionId}`) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Update page title
+            const titles = {
+                dashboard: 'Seller Dashboard',
+                products: 'My Products',
+                offers: 'Special Offers',
+                orders: 'Orders Management',
+                analytics: 'Analytics & Insights',
+                campaigns: 'Platform Campaigns',
+                profile: 'Shop Profile'
+            };
+            
+            const pageTitle = document.getElementById('pageTitle');
+            if (pageTitle && titles[sectionId]) {
+                pageTitle.textContent = titles[sectionId];
+            }
+            
+            SellerDashboard.currentSection = sectionId;
+            
+            // Close mobile menu if open
+            const sidebar = document.getElementById('sidebar');
+            const mobileOverlay = document.getElementById('mobileOverlay');
+            if (sidebar && mobileOverlay) {
+                sidebar.classList.remove('mobile-open');
+                mobileOverlay.classList.add('hidden');
+            }
+        }
+        
+        // Product Management
+        function addNewProduct() {
+            const modal = document.getElementById('productModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+        
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+        
+        function submitProduct(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            
+            // Simulate adding product
+            const newProduct = {
+                id: SellerDashboard.products.length + 1,
+                name: formData.get('name') || 'New Product',
+                category: formData.get('category') || 'tshirts',
+                price: parseInt(formData.get('price')) || 999,
+                discount: parseInt(formData.get('discount')) || 0,
+                status: 'draft',
+                stock: parseInt(formData.get('stock')) || 10,
+                views: 0,
+                orders: 0
+            };
+            
+            SellerDashboard.products.push(newProduct);
+            SellerDashboard.renderProducts();
+            SellerDashboard.updateStats();
+            SellerDashboard.showNotification('Product added successfully!', 'success');
+            closeProductModal();
+        }
+        
+        function editProduct(productId) {
+            SellerDashboard.showNotification(`Editing product ${productId}`, 'info');
+        }
+        
+        function toggleProductStatus(productId) {
+            const product = SellerDashboard.products.find(p => p.id === productId);
+            if (product) {
+                product.status = product.status === 'active' ? 'inactive' : 'active';
+                SellerDashboard.renderProducts();
+                SellerDashboard.showNotification(`Product ${product.status === 'active' ? 'activated' : 'deactivated'}`, 'success');
+            }
+        }
+        
+        // Offer Management
+        function createOffer() {
+            const modal = document.getElementById('offerModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+        
+        function closeOfferModal() {
+            const modal = document.getElementById('offerModal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+        
+        function submitOffer(event) {
+            event.preventDefault();
+            SellerDashboard.showNotification('Offer created successfully!', 'success');
+            closeOfferModal();
+        }
+        
+        function editOffer(offerId) {
+            SellerDashboard.showNotification(`Editing offer ${offerId}`, 'info');
+        }
+        
+        function toggleOffer(offerId) {
+            const offer = SellerDashboard.offers.find(o => o.id === offerId);
+            if (offer) {
+                offer.status = offer.status === 'active' ? 'inactive' : 'active';
+                SellerDashboard.renderOffers();
+                SellerDashboard.showNotification(`Offer ${offer.status === 'active' ? 'activated' : 'deactivated'}`, 'success');
+            }
+        }
+        
+        // Order Management
+        function viewOrders() {
+            showSection('orders');
+        }
+        
+        function viewOrder(orderId) {
+            SellerDashboard.showNotification(`Viewing order ${orderId}`, 'info');
+        }
+        
+        function updateOrderStatus(orderId, newStatus) {
+            const order = SellerDashboard.orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = newStatus;
+                SellerDashboard.renderOrders();
+                SellerDashboard.showNotification(`Order ${orderId} marked as ${newStatus}`, 'success');
+            }
+        }
+        
+        function exportOrders() {
+            SellerDashboard.showNotification('Exporting orders...', 'info');
+        }
+        
+        // Campaign Management
+        function toggleCampaignParticipation(campaignId) {
+            SellerDashboard.showNotification(`Campaign participation updated`, 'success');
+        }
+        
+        // Profile Management
+        function updateProfile() {
+            showSection('profile');
+        }
+        
+        function updateShopProfile(event) {
+            event.preventDefault();
+            SellerDashboard.showNotification('Shop profile updated successfully!', 'success');
+        }
+        
+        // Filter Functions
+        function filterProducts(status) {
+            // Implementation for filtering products
+            SellerDashboard.showNotification(`Filtering products by: ${status}`, 'info');
+        }
+        
+        function filterByCategory(category) {
+            // Implementation for filtering by category
+            SellerDashboard.showNotification(`Filtering by category: ${category}`, 'info');
+        }
+        
+        function searchProducts(query) {
+            // Implementation for searching products
+            if (query.length > 2) {
+                SellerDashboard.showNotification(`Searching for: ${query}`, 'info');
+            }
+        }
+        
+        // Initialize dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            SellerDashboard.init();
+        });
+        
+        // Handle browser back/forward
+        window.addEventListener('popstate', (event) => {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                showSection(hash);
+            }
+        });
+        
+        // Update URL when section changes
+        const originalShowSection = showSection;
+        showSection = function(sectionId) {
+            originalShowSection(sectionId);
+            history.pushState(null, null, `#${sectionId}`);
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97551b7d669a7f19',t:'MTc1NjIyOTk1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

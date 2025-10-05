@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalWear</title>
+<style>
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  background-color: #f1f3f6;
+}
+header {
+  background-color: #2874f0;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+header h1 { margin: 0; font-size: 22px; font-weight: bold; }
+.search-bar { flex: 1; display: flex; margin: 0 20px; }
+.search-bar input { width: 100%; padding: 8px; border: none; border-radius: 2px 0 0 2px; outline: none; }
+.search-bar button { background: #ff9f00; border: none; padding: 8px 15px; cursor: pointer; border-radius: 0 2px 2px 0; font-weight: bold; }
+nav a { color: white; margin-left: 20px; text-decoration: none; font-weight: 500; }
+
+.container { display: flex; gap: 20px; padding: 20px; align-items: flex-start; }
+
+.filters {
+  background: white;
+  padding: 15px;
+  border-radius: 5px;
+  width: 250px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.filter-group { margin-bottom: 20px; }
+.filter-group label { font-weight: bold; display: block; margin-bottom: 8px; }
+.filter-group select, .filter-group input { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 3px; }
+.filter-actions { display: flex; justify-content: space-between; margin-top: 20px; }
+.filter-actions button { flex: 1; padding: 8px; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; margin: 0 5px; }
+.apply-btn { background: #2874f0; color: white; }
+.clear-btn { background: #f0f0f0; color: #333; }
+
+.product-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.product-card {
+  background: white;
+  border-radius: 5px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  transition: transform 0.2s;
+  cursor: pointer;
+}
+.product-card:hover { transform: scale(1.02); }
+.product-card img { width: 100%; height: 180px; object-fit: contain; margin-bottom: 10px; border-bottom: 1px solid #eee; }
+.product-details { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.product-name { font-weight: bold; font-size: 14px; color: #212121; }
+.product-price { font-size: 16px; font-weight: bold; color: #212121; }
+.product-original { text-decoration: line-through; color: #878787; font-size: 13px; margin-left: 6px; }
+.product-discount { color: #388e3c; font-weight: bold; font-size: 13px; margin-left: 6px; }
+.product-rating { margin: 2px 0; font-size: 13px; color: gold; }
+.product-shop { display: flex; justify-content: space-between; font-size: 13px; color: #555; margin-top: 4px; }
+
+.message { padding: 10px; margin: 15px 0; border-radius: 4px; display: none; }
+.error { background-color: #f8d7da; color: #721c24; }
+
+@media(max-width: 768px) {
+  .container { flex-direction: column; }
+  .filters { width: 100%; margin-bottom: 20px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>LocalWear</h1>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search for products, brands and more">
+    <button onclick="searchProducts()">Search</button>
+  </div>
+  <nav>
+    <a href="seller-upload.html">Seller Login</a>
+    <a href="#">Cart </a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="filters">
+    <div class="filter-group">
+      <label>Categories</label>
+      <select id="categoryFilter">
+        <option value="">All</option>
+        <option>Electronics</option>
+        <option>Fashion & Apparel</option>
+        <option>Beauty & Personal Care</option>
+        <option>Home & Garden</option>
+        <option>Health & Wellness</option>
+        <option>Food & Grocery</option>
+        <option>Books, Movies & Music</option>
+        <option>Toys, Games & Hobbies</option>
+        <option>Sports & Outdoors</option>
+        <option>Automotive</option>
+        <option>Baby & Kids</option>
+        <option>Office Supplies</option>
+        <option>Pet Supplies</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Gender</label>
+      <select id="genderFilter">
+        <option value="">All</option>
+        <option>men</option>
+        <option>women</option>
+        <option>kids</option>
+        <option>unisex</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Price Range</label>
+      <input type="number" id="minPrice" placeholder="₹Min" min="0"> 
+      <input type="number" id="maxPrice" placeholder="₹Max" min="0">
+    </div>
+    <div class="filter-group">
+      <label>Shop Distance (km)</label>
+      <input type="range" id="distanceFilter" min="0" max="100" value="50" oninput="document.getElementById('distanceValue').innerText=this.value">
+      <p>Within <span id="distanceValue">50</span> km</p>
+    </div>
+    <div class="filter-actions">
+      <button class="clear-btn" onclick="clearFilters()">Clear</button>
+      <button class="apply-btn" onclick="applyFilters()">Apply</button>
+    </div>
+  </div>
+
+  <div class="product-grid" id="productGrid"></div>
+</div>
+<div id="errorMessage" class="message error"></div>
+
+<div id="productModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100% ; 
+  background:rgba(0,0,0,0.6); z-index:2000; justify-content:center; align-items:center;">
+  <div style="background:white; padding:20px; border-radius:6px; max-width:500px; width:90%; position:relative;">
+    <span style="position:absolute; top:10px; right:15px; cursor:pointer; font-weight:bold;" onclick="closeModal()">X</span>
+    <img id="modalImage" src="" alt="Product Image" style="width:100%; max-height:250px; object-fit:contain; margin-bottom:10px;">
+    <h2 id="modalName" style="margin:5px 0;"></h2>
+    <p id="modalPrice" style="font-weight:bold; color:#212121;"></p>
+    <div id="modalRating" style="margin:5px 0; color:gold;"></div>
+    <p id="modalShop" style="font-size:13px; color:#555;"></p>
+    <p id="modalDistance" style="font-size:13px; color:#555;"></p>
+    <hr>
+    <h3>Hold This Item</h3>
+    <label>Your Name:</label>
+    <input type="text" id="holdName" placeholder="Enter your name" style="width:100%; margin-bottom:8px; padding:6px; border-radius:3px; border:1px solid #ccc;">
+    <label>Hold Duration (hours/days):</label>
+    <input type="text" id="holdDuration" placeholder="E.g., 2 hours" style="width:100%; margin-bottom:8px; padding:6px; border-radius:3px; border:1px solid #ccc;">
+    <label>Mobile Number:</label>
+    <input type="text" id="holdMobile" placeholder="Enter your mobile number" style="width:100%; margin-bottom:8px; padding:6px; border-radius:3px; border:1px solid #ccc;">
+    <button onclick="sendWhatsApp()" style="background:#25D366; color:white; width:100%; padding:10px; border:none; border-radius:3px; font-weight:bold; cursor:pointer;">Send Now</button>
+  </div>
+</div>
+
+<script>
+let allProducts = [];
+
+// Load products
+async function loadProducts() {
+  try {
+    const response = await fetch(`http://localhost:4000/api/products?t=${Date.now()}`); // cache buster
+    if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+    allProducts = await response.json();
+    displayProducts(allProducts);
+  } catch (error) {
+    document.getElementById('errorMessage').textContent = `Error loading products: ${error.message}`;
+    document.getElementById('errorMessage').style.display = 'block';
+  }
+}
+
+// Render stars
+function renderStars(rating) {
+  const filled = Math.round(rating || 0);
+  const empty = 5 - filled;
+  return '★'.repeat(filled) + '☆'.repeat(empty);
+}
+
+// Display products
+function displayProducts(products) {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '';
+  if (products.length === 0) {
+    grid.innerHTML = '<p>No products found.</p>';
+    return;
+  }
+
+  products.forEach(p => {
+    const discountText = (p.originalPrice && p.price) 
+      ? `<span class="product-discount">${Math.round(((p.originalPrice - p.price)/p.originalPrice)*100)}% off</span>` 
+      : '';
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.dataset.product = JSON.stringify(p);
+    card.innerHTML = `
+      <img src="${p.image || 'https://via.placeholder.com/200x180'}" alt="${p.name}">
+      <div class="product-details">
+        <div class="product-name">${p.name || 'Product Name'}</div>
+        <div class="product-price">
+          ₹${p.price || 0} ${p.originalPrice ? `<span class="product-original">₹${p.originalPrice}</span>` : ''} ${discountText}
+        </div>
+        <div class="product-rating">${renderStars(p.rating)}</div>
+        <div class="product-shop">
+          <span>${p.shop || 'Local Shop'}</span>
+          <span>${p.distance || 0} km</span>
+        </div>
+      </div>
+    `;
+    card.addEventListener('click', () => openModal(p));
+    grid.appendChild(card);
+  });
+}
+
+// Modal
+function openModal(product) {
+  document.getElementById('modalImage').src = product.image || 'https://via.placeholder.com/200x180';
+  document.getElementById('modalName').innerText = product.name;
+  document.getElementById('modalName').setAttribute("data-id", product._id);
+  document.getElementById('modalPrice').innerHTML = `₹${product.price} ${product.originalPrice ? `<span style="text-decoration:line-through;color:#878787;">₹${product.originalPrice}</span>` : ''}`;
+  document.getElementById('modalRating').innerHTML = renderStars(product.rating);
+  document.getElementById('modalShop').innerText = `Shop: ${product.shop || 'Local Shop'}`;
+  document.getElementById('modalDistance').innerText = `Distance: ${product.distance || 0} km`;
+  document.getElementById('productModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('productModal').style.display = 'none';
+  document.getElementById('holdName').value = '';
+  document.getElementById('holdDuration').value = '';
+  document.getElementById('holdMobile').value = '';
+}
+
+function sendWhatsApp() {
+  const productId = document.getElementById('modalName').getAttribute("data-id");
+  const name = document.getElementById('holdName').value;
+  const duration = document.getElementById('holdDuration').value;
+  const mobile = document.getElementById('holdMobile').value;
+
+  if(!name || !duration || !mobile) { alert("Please fill all details."); return; }
+
+  const productName = document.getElementById('modalName').innerText;
+  const message = `Hello, I want to hold this item.\n\nProduct ID: ${productId}\nProduct: ${productName}\nName: ${name}\nDuration: ${duration}\nMobile: ${mobile}`;
+
+  const whatsappURL = `https://api.whatsapp.com/send?phone=918122933858&text=${encodeURIComponent(message)}`;
+  window.open(whatsappURL, '_blank');
+  closeModal();
+}
+
+// Search & Filters
+function searchProducts() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = allProducts.filter(p => 
+    (p.name && p.name.toLowerCase().includes(query)) || 
+    (p.brand && p.brand.toLowerCase().includes(query))
+  );
+  displayProducts(filtered);
+}
+
+function applyFilters() {
+  const category = document.getElementById('categoryFilter').value;
+  const gender = document.getElementById('genderFilter').value;
+  const minPrice = parseInt(document.getElementById('minPrice').value) || 0;
+  const maxPrice = parseInt(document.getElementById('maxPrice').value) || Infinity;
+  const maxDistance = parseInt(document.getElementById('distanceFilter').value);
+
+  const filtered = allProducts.filter(p => {
+    return (!category || p.mainCategory === category) &&
+           (!gender || p.gender === gender) &&
+           (p.price >= minPrice && p.price <= maxPrice) &&
+           (p.distance <= maxDistance);
+  });
+  displayProducts(filtered);
+}
+
+function clearFilters() {
+  document.getElementById('categoryFilter').value = '';
+  document.getElementById('genderFilter').value = '';
+  document.getElementById('minPrice').value = '';
+  document.getElementById('maxPrice').value = '';
+  document.getElementById('distanceFilter').value = 50;
+  document.getElementById('distanceValue').innerText = 50;
+  displayProducts(allProducts);
+}
+
+window.onload = loadProducts;
+</script>
+</body>
+</html>
